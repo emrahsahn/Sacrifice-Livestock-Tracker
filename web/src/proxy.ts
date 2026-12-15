@@ -20,6 +20,9 @@ export function proxy(request: NextRequest) {
   const session = request.cookies.get(SESSION_COOKIE)?.value;
 
   if (session !== getSessionCookieValue()) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Oturum geçersiz." }, { status: 401 });
+    }
     const loginUrl = new URL("/login", request.url);
     return NextResponse.redirect(loginUrl);
   }

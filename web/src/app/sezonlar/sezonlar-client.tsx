@@ -26,6 +26,7 @@ import {
 import {
   Calendar,
   CheckCircle2,
+  Download,
   Lock,
   Unlock,
   Plus,
@@ -35,6 +36,10 @@ import {
   AlertTriangle,
   Loader2,
 } from "lucide-react";
+import {
+  DatabaseBackupPanel,
+  SeasonBackupDialog,
+} from "@/components/database-backup-panel";
 
 export interface SeasonWithStats extends Sezon {
   kucukbasCount: number;
@@ -67,6 +72,9 @@ export function SezonlarClient({ seasons, activeYear }: SezonlarClientProps) {
     type: "close" | "reopen" | "default" | "delete";
     season: SeasonWithStats;
   } | null>(null);
+
+  // Sezon Bazlı Yedekleme Modalı
+  const [backupSeason, setBackupSeason] = useState<SeasonWithStats | null>(null);
 
   // Yüklenme & Hata Durumları
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -188,6 +196,9 @@ export function SezonlarClient({ seasons, activeYear }: SezonlarClientProps) {
         </Button>
       </div>
 
+      {/* Veritabanı Yedekleme Paneli (Tüm Sezonlar) */}
+      <DatabaseBackupPanel />
+
       {/* Sezon Kartları Listesi */}
       <div className="space-y-4">
         {seasons.map((season) => {
@@ -271,6 +282,20 @@ export function SezonlarClient({ seasons, activeYear }: SezonlarClientProps) {
                       Aktif Sezon
                     </span>
                   )}
+
+                  {/* Sezon Yedekle */}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setBackupSeason(season)}
+                    disabled={isSubmitting}
+                    className="border-border hover:border-primary/40 hover:text-primary"
+                    title={`${season.yil} sezonu verilerini yedekle`}
+                    aria-label={`${season.yil} sezonunu yedekle`}
+                  >
+                    <Download className="h-4 w-4 mr-1" />
+                    Yedekle
+                  </Button>
 
                   {/* Varsayılan Yap */}
                   {!isDefault && (
@@ -553,6 +578,15 @@ export function SezonlarClient({ seasons, activeYear }: SezonlarClientProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* ── SEZON BAZLI YEDEKLEME MODALI ── */}
+      <SeasonBackupDialog
+        season={backupSeason}
+        open={backupSeason !== null}
+        onOpenChange={(open) => {
+          if (!open) setBackupSeason(null);
+        }}
+      />
     </div>
   );
 }
